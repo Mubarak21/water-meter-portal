@@ -1,6 +1,7 @@
 import Fastify, { FastifyInstance } from 'fastify';
 import { registerMeterRoutes } from './routes/meters';
 import { registerConsumptionRoutes } from './routes/consumption';
+import { registerReadingRoutes } from './routes/readings';
 import { Pool } from 'pg';
 import { ZodError } from 'zod';
 import { Config } from './config';
@@ -61,6 +62,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.get('/health', async () => ({ status: 'ok' }));
   registerMeterRoutes(app, routeDeps);
   registerConsumptionRoutes(app, routeDeps);
+  registerReadingRoutes(app, routeDeps);
 
   return app;
 }
