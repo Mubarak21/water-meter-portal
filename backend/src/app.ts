@@ -1,6 +1,7 @@
 import Fastify, { FastifyInstance } from 'fastify';
 import { registerMeterRoutes } from './routes/meters';
 import { registerConsumptionRoutes } from './routes/consumption';
+import { registerTopupRoutes } from './routes/topups';
 import { registerReadingRoutes } from './routes/readings';
 import { Pool } from 'pg';
 import { ZodError } from 'zod';
@@ -63,6 +64,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   registerMeterRoutes(app, routeDeps);
   registerConsumptionRoutes(app, routeDeps);
   registerReadingRoutes(app, routeDeps);
+  registerTopupRoutes(app, routeDeps);
 
   return app;
 }
