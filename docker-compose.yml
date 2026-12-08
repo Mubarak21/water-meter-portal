@@ -15,5 +15,34 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: ./backend
+    environment:
+      # Inside Docker the database host is the service name "db", not localhost.
+      DATABASE_URL: postgres://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-water_meter}
+      PORT: 3000
+      PRICE_PER_LITRE_TZS: ${PRICE_PER_LITRE_TZS:-2}
+      LOW_BALANCE_THRESHOLD_TZS: ${LOW_BALANCE_THRESHOLD_TZS:-5000}
+      OFFLINE_AFTER_HOURS: ${OFFLINE_AFTER_HOURS:-24}
+      APP_TIMEZONE: ${APP_TIMEZONE:-Africa/Dar_es_Salaam}
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: ./frontend
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   pgdata:
